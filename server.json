@@ -1,0 +1,43 @@
+{
+    "users": [
+        {
+            "id": 41,
+            "name": "Alice"
+        },
+        {
+            "id": 23,
+            "name": "Bob"
+        },
+        {
+            "id": 10,
+            "name": "Gaspacho"
+        }
+    ],
+    "channels": [
+        {
+            "id": 12,
+            "name": "Town square",
+            "member_ids": [
+                41,
+                23
+            ]
+        },
+        {
+            "id": "75",
+            "name": "Paris",
+            "member_ids": [
+                10,
+                23
+            ]
+        }
+    ],
+    "messages": [
+        {
+            "id": 18,
+            "reception_date": "2025-11-04",
+            "sender_id": 41,
+            "channel": 12,
+            "content": "Hi \u00f0\u0178\u2018\u2039"
+        }
+    ]
+}
