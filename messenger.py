@@ -1,4 +1,5 @@
 from datetime import datetime
+import json
 
 server = {
     'users': [
@@ -20,7 +21,10 @@ server = {
 }
 
 L_user = [user['id'] for user in server['users']]
-L_chan = [channel['id'] for channel in server['channels']]
+L_username = [user['name'] for user in server['users']]
+L_chan_id = [channel['id'] for channel in server['channels']]
+L_chan_name = [channel['name'] for channel in server['channels']]
+
 
 
 def menu_principal():
@@ -45,7 +49,7 @@ def list_user():
         idnom = str(user['id']) + '. ' + user['name']
         print(idnom)
     print('\n')
-    print('a. Add user')
+    print('a. Add users')
     print('m. Main menu')
     print('x. Leave')
     choice = input('Enter a choice and press <Enter>: ')
@@ -55,7 +59,7 @@ def list_user():
     elif choice == 'm':
         return menu_principal()
     elif choice == 'a':
-        user = input('')
+        return add_user()
 
 def list_channel():
     print('===Channel list===')
@@ -64,6 +68,7 @@ def list_channel():
         idchannel = str(channel['id']) + '. ' + channel['name']
         print(idchannel)
     print('\n')
+    print('a. Add channel')
     print('m. Main menu')
     print('x. Leave')
     choice_chan = input('Select a group: ')
@@ -72,6 +77,8 @@ def list_channel():
         return None
     elif choice_chan == 'm':
         return menu_principal()
+    elif choice_chan == 'a':
+        return add_channel()
     else:
         return channel_message_list(choice_chan)
     
@@ -82,7 +89,7 @@ def channel_message_list(choice_chan):
     for message in server['messages']:
         if str(message['channel']) == choice_chan:
             head = str(message['id']) + '. ' + 'Reçu le ' + str(message['reception_date'])
-            Chan = 'Channel : ' + str(message['channel']) + '. '+  server['channels'][L_chan.index(message['channel'])]['name']
+            Chan = 'Channel : ' + str(message['channel']) + '. '+  server['channels'][L_chan_id.index(message['channel'])]['name']
             txt = str(message['sender_id']) + '. ' + server['users'][L_user.index(message['sender_id'])]['name'] + ' : ' + message['content']
             print(head)
             print(Chan)
@@ -101,7 +108,45 @@ def channel_message_list(choice_chan):
         return menu_principal()
 
 def add_user():
-
+    username = input('Select usernames : ')
+    if len(username.split(',')) > 1:
+        L_username = [user.strip() for user in username.split(',')]
+        user_id = input('Select ID for users : ')
+        L_userid = [int(id.strip()) for id in user_id.split(',')]
+        for i in range(len(L_username)):
+            if L_userid[i] not in L_user:
+                print(str(L_userid[i]) + ' is already taken as ID')
+                return add_user()
+            server['users'].append({'id': L_userid[i], 'name': L_username[i]})
+            L_user.append(L_userid[i])
+            L_username.append(L_username[i])
+    else:
+        user_id = input('Select ID for user : ')
+        if user_id not in L_user:
+            print('This ID is already taken')
+            return add_user()
+        server['users'].append({'id': int(user_id), 'name': username})
+        L_user.append(int(user_id))
+        L_username.append(username)
     return list_user()
+
+def add_channel():
+    channel = input('Select a name for the channel : ')
+    id = input('Select an ID for the channel : ')
+    L = []
+    members_input = input('Select members of this channel : ')
+    members = [user.strip() for user in members_input.split(',')]
+    for member in members:
+        for user in server['users']:
+            if member == user['name']:
+                L.append(user['id'])
+    server['channels'].append({'id': id, 'name': channel, 'member_ids': L})
+    if L == []:
+        print('These users do not exist')
+        return add_channel()
+    else:
+        return list_channel()
+
+
 
 menu_principal()
