@@ -15,6 +15,33 @@
         {
             "id": 11,
             "name": "Neymar"
+        },
+        {
+            "id": 8,
+            "name": "Pedri"
+        }
+    ],
+    "messages": [
+        {
+            "id": 18,
+            "reception_date": "2025-11-04",
+            "sender_id": 41,
+            "channel": 12,
+            "content": "Hi \u00f0\u0178\u2018\u2039"
+        },
+        {
+            "id": 19,
+            "reception_date": "2025-12-9",
+            "sender_id": 11,
+            "channel": 49,
+            "content": "Salut mon giga fr\u00e9rot Gaspacho !"
+        },
+        {
+            "id": 20,
+            "reception_date": "2025-12-16",
+            "sender_id": 10,
+            "channel": 49,
+            "content": "Ouais mon gava Neymar comment tu vas ?"
         }
     ],
     "channels": [
@@ -41,22 +68,6 @@
                 "10",
                 " 11"
             ]
-        }
-    ],
-    "messages": [
-        {
-            "id": 18,
-            "reception_date": "2025-11-04",
-            "sender_id": 41,
-            "channel": 12,
-            "content": "Hi \u00f0\u0178\u2018\u2039"
-        },
-        {
-            "id": 19,
-            "reception_date": "2025-12-9",
-            "sender_id": 11,
-            "channel": 49,
-            "content": "Salut mon giga fr\u00e9rot Gaspacho !"
         }
     ]
 }
