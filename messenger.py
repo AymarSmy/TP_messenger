@@ -1,42 +1,21 @@
 from datetime import datetime
 import json
 
-class User:
-    def __init__(self, id:int, name:str):
-        self.id = id
-        self.name = name
+from classes import User, Channel, Message
+from local_storage import LocalStorage
+from remote_storage import RemoteStorage
 
-class Channel:
-    def __init__(self, id:int, name:str, members_id:list[int]):
-        self.id = id
-        self.name = name
-        self.members_id = members_id
+#Json_name = "server.json"
+#storage = LocalStorage(Json_name)
 
-class Message:
-    def __init__(self, id:int, reception_date:str, sender_id:int, channel_id: int, content:str):
-        self.id=id
-        self.reception_date=reception_date
-        self.sender_id=sender_id
-        self.channel_id=channel_id
-        self.content=content
+storage = RemoteStorage("https://groupe5-python-mines.fr")
 
-def open_serv():
-    with open("server.json") as j:
-        server = json.load(j)
-    server["users"] = [User(user["id"], user["name"]) for user in server["users"]]
-    server["channels"] = [Channel(channel["id"], channel["name"], channel["member_ids"]) for channel in server['channels']]
-    server["messages"] = [Message(message["id"], message["reception_date"], message["sender_id"], message["channel"], message["content"]) for message in server["messages"]]
-    return server
 
-server = open_serv()
-
-L_user = [user.id for user in server["users"]]
-L_user_name = [user.name for user in server["users"]]
-L_chan_id = [channel.id for channel in server["channels"]]
-L_chan_name = [channel.name for channel in server["channels"]]
-L_message_id =[message.id for message in server["messages"]]
-Json_name = "server.json"
-
+L_user = [user.id for user in storage.get_users()]
+L_user_name = [user.name for user in storage.get_users()]
+#L_chan_id = [channel.id for channel in storage.get_channels()]
+#L_chan_name = [channel.name for channel in storage.get_channels()]
+#L_message_id =[message.id for message in storage.get_messages()]
 
 
 def menu_principal():
@@ -57,7 +36,7 @@ def menu_principal():
 def list_user():
     print("===User list===")
     print("\n")
-    for user in server["users"]:
+    for user in storage.get_users():
         idnom = str(user.id) + ". " + user.name
         print(idnom)
     print("\n")
@@ -76,7 +55,7 @@ def list_user():
 def list_channel():
     print("===Channel list===")
     print("\n")
-    for channel in server["channels"]:
+    for channel in storage.get_channels():
         idchannel = str(channel.id) + ". " + channel.name
         print(idchannel)
     print("\n")
@@ -98,10 +77,10 @@ def list_channel():
 def channel_message_list(choice_chan):
     print("===Message list===")
     print("\n")
-    for message in server["messages"]:
+    for message in storage.get_messages():
         if str(message.channel_id) == choice_chan:
             head = str(message.id) + ". " + "Reçu le " + str(message.reception_date)
-            txt = '           ' + str((message.sender_id)) + ". " + server["users"][L_user.index(message.sender_id)].name + " : " + message.content
+            txt = '           ' + str((message.sender_id)) + ". " + storage.get_users()[L_user.index(message.sender_id)].name + " : " + message.content
             print(head)
             print(txt)
     print('\n')
@@ -124,17 +103,21 @@ def channel_message_list(choice_chan):
         return add_user_to_channel(choice_chan)
     
 def add_user_to_channel(channel_id_str):
-    chan_name = L_chan_name[L_chan_id.index(channel_id_str)]
+    chan_name = L_chan_name[L_chan_id.index(int(channel_id_str))]
     print("=== Add a user to" + channel_id_str + '. ' + chan_name + "===")
     print('\n')
-    for user in server["users"]:
+    for user in storage.get_users():
         idnom = str(user.id) + ". " + user.name
         print(idnom)
     user_id = input("Select the user you want to add to the channel : ")
-    if user_id in server['channels'][L_chan_id.index(channel_id_str)].members_id:
+    channels = storage.get_channels()
+    channel = channels[L_chan_id.index(int(channel_id_str))]
+    if int(user_id) in channel.members_id:
         print("This user is already in the channel")
-    else:    
-        server['channels'][L_chan_id.index(channel_id_str)].members_id.append(int(user_id))
+    else:
+        channel.members_id.append(int(user_id))
+        storage._save()  # ou mieux : créer une méthode update_channel() dans LocalStorage
+    return channel_message_list(channel_id_str)
 
 
 
@@ -148,7 +131,7 @@ def add_user():
             if L_userid[i] in L_user:
                 print(str(L_userid[i]) + " is already taken as ID")
                 return add_user()
-            server["users"].append(User(L_userid[i], L_username[i]))
+            storage.create_user(User(L_userid[i], L_username[i]))
             L_user.append(L_userid[i])
             L_user_name.append(L_username[i])
     else:
@@ -156,9 +139,8 @@ def add_user():
         if user_id in L_user:
             print("This ID is already taken")
             return add_user()
-        server['users'].append(User(int(user_id), username))
+        storage.create_user(User(int(user_id), username))
         L_user.append(int(user_id))
-    sauvegarde_json()
     return list_user()
 
 def add_channel():
@@ -167,7 +149,7 @@ def add_channel():
     members_input = input("Select members of this channel : ")
     members = members_input.split(",")
     for member in members:
-        for user in server["users"]:
+        for user in storage.get_users():
             if member == user.name:
                 members.append(user.id)
     if members == []:
@@ -177,46 +159,31 @@ def add_channel():
         print("You cannot create a group you are not part of !")
         return list_channel()
     else:
-        server["channels"].append(Channel(int(id), members))
+        new_channel = Channel(int(id), channel, members_id=[int(m) for m in members if m.isdigit()])
+        storage.add_channel(new_channel)
         L_chan_id.append(int(id))
         L_chan_name.append(channel)
-        sauvegarde_json()
-        return list_channel()
+    return list_channel()
 
-def sauvegarde_json():
-    server2 = {}
-    server2['users'] = [{"id" : user.id,
-                        "name": user.name} for user in server['users']]
-    server2['messages'] = [{"id" : message.id, 
-                           "reception_date": message.reception_date,
-                           "sender_id" : message.sender_id,
-                           "channel" : message.channel_id,
-                           "content" : message.content} for message in server['messages']]
-    server2['channels'] = [{
-        "id" : channel.id,
-        "name" : channel.name,
-        "member_ids" : channel.members_id
-    } for channel in server['channels']]
-    with open(Json_name, 'w') as json_server:
-        json.dump(server2, json_server, indent=4)
 
 def add_message(channel_id):
     Text = input("Enter your text here : ")
     message_id = max(L_message_id) + 1
     L_message_id.append(message_id)
-    server["messages"].append(Message(
+    message = Message(
         message_id,
-        str(datetime.today().year) + "-" + str(datetime.today().month) + "-" + str(datetime.today().day),
+        f"{datetime.today().year}-{datetime.today().month}-{datetime.today().day}",
         main_user,
         int(channel_id),
-        Text))
-    sauvegarde_json()
+        Text
+    )
+    storage.add_message(message)
     return channel_message_list(channel_id)
 
-print("=== Login ===")
-print("\n")
-for user in server["users"]:
-    idnom = str(user.id) + ". " + user.name
-    print(idnom)
-main_user = int(input("Login : "))
+#print("=== Login ===")
+#print("\n")
+#for user in storage.get_users():
+#    idnom = str(user.id) + ". " + user.name
+#    print(idnom)
+#main_user = int(input("Login : "))
 menu_principal()
