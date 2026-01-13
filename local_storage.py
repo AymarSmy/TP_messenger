@@ -10,7 +10,7 @@ class LocalStorage:
         with open(self.json_path) as j:
             server = json.load(j)
         server["users"] = [User(user["id"], user["name"]) for user in server["users"]]
-        server["channels"] = [Channel(channel["id"], channel["name"], channel["member_ids"]) for channel in server['channels']]
+        server["channels"] = [Channel(channel["id"], channel["name"], channel["members_id"]) for channel in server['channels']]
         server["messages"] = [Message(message["id"], message["reception_date"], message["sender_id"], message["channel"], message["content"]) for message in server["messages"]]
         return server
 
@@ -26,7 +26,7 @@ class LocalStorage:
         server2['channels'] = [{
             "id": channel.id,
             "name": channel.name,
-            "member_ids": channel.members_id
+            "members_id": channel.members_id
         } for channel in self.server['channels']]
         with open(self.json_path, 'w') as json_server:
             json.dump(server2, json_server, indent=4)
@@ -44,14 +44,14 @@ class LocalStorage:
 
     # --- Méthodes de modification ---
 
-    def add_user(self, user: User):
+    def create_user(self, user: User):
         self.server["users"].append(user)
         self._save()
 
-    def add_channel(self, channel: Channel):
+    def create_channel(self, channel: Channel):
         self.server["channels"].append(channel)
         self._save()
 
-    def add_message(self, message: Message):
+    def create_message(self, message: Message):
         self.server["messages"].append(message)
         self._save()

@@ -30,19 +30,44 @@ class RemoteStorage:
     # CHANNELS
     # -------------------------
 
+   
+    def get_channel_members(self, channel_id: int):
+        response = requests.get(f"{self.base_url}/channels/{channel_id}/members")
+        response.raise_for_status()
+        data = response.json()
+        return [user["id"] for user in data]
+    
     def get_channels(self) -> list[Channel]:
         url = f"{self.base_url}/channels"
         response = requests.get(url)
         response.raise_for_status()
         data = response.json()
-        return [Channel(c["id"], c["name"], c["member_ids"]) for c in data]
-
+        return [Channel(c["id"], c["name"], self.get_channel_members(c["id"])) for c in data]
+    
+    def get_channel_messages(self, channel_id: int):
+        response = requests.get(f"{self.base_url}/channels/{channel_id}/messages")
+        response.raise_for_status()
+        data = response.json()
+        L = []
+        for m in data:
+            if m["channel_id"] == channel_id:
+                L.append(Message(m["id"], m["reception_date"], m["sender_id"], m["channel_id"], m["content"]))
+        return L
     def create_channel(self, channel: Channel):
-        url = f"{self.base_url}/channels"
+        url = f"{self.base_url}/channels/create"
         payload = {
             "id": channel.id,
             "name": channel.name,
-            "member_ids": channel.members_id
+            "members_id": channel.members_id
+        }
+        response = requests.post(url, json=payload)
+        response.raise_for_status()
+        return response.json()
+    
+    def join_channel(self, channel_id:int, login: int):
+        url = f"{self.base_url}/channels/{channel_id}/join"
+        payload = {
+            "user_id": login
         }
         response = requests.post(url, json=payload)
         response.raise_for_status()
@@ -62,14 +87,13 @@ class RemoteStorage:
                 m["id"],
                 m["reception_date"],
                 m["sender_id"],
-                m["channel"],
+                m["channel_id"],
                 m["content"]
             )
             for m in data
         ]
-
     def create_message(self, message: Message):
-        url = f"{self.base_url}/messages"
+        url = f"{self.base_url}/channels/{message.channel_id}/messages/post"
         payload = {
             "id": message.id,
             "reception_date": message.reception_date,
