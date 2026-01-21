@@ -116,7 +116,7 @@ class UserInterface:
                       + " : " + f"\033[32m {message.content}\033[0m"
                 print(head)
                 print(txt)
-
+        print("r. Refresh channel")
         print("\ns. Send message")
         print("j. Join channel (ne fonctionne qu'en remote)")
         print("a. Add a user to this group")
@@ -139,6 +139,8 @@ class UserInterface:
             return self.add_user_to_channel(choice_chan)
         elif choice == "j":
             return self.join_channel(int(choice_chan), self.main_user)
+        elif choice == "r":
+            return self.channel_message_list(choice_chan)
 
     def join_channel(self, channel_id, login):
         self.storage.join_channel(channel_id, login)
