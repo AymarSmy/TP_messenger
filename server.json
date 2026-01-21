@@ -19,6 +19,10 @@
         {
             "id": 8,
             "name": "Pedri"
+        },
+        {
+            "id": 1,
+            "name": "Allanito"
         }
     ],
     "messages": [
@@ -42,13 +46,55 @@
             "sender_id": 10,
             "channel": 49,
             "content": "Ouais mon gava Neymar comment tu vas ?"
+        },
+        {
+            "id": 21,
+            "reception_date": "2026-1-20",
+            "sender_id": 11,
+            "channel": 49,
+            "content": "Bah \u00e9coute \u00e7a va nickel mon gars !"
+        },
+        {
+            "id": 22,
+            "reception_date": "2026-1-20",
+            "sender_id": 11,
+            "channel": 49,
+            "content": "Wesh Gaspacho pourquoi tu me laisses en vu ?"
+        },
+        {
+            "id": 23,
+            "reception_date": "2026-01-20 16:06:50.442650",
+            "sender_id": 11,
+            "channel": 49,
+            "content": "Stp Gaspacho"
+        },
+        {
+            "id": 24,
+            "reception_date": "2026-01-20 16:08:51.190656",
+            "sender_id": 10,
+            "channel": 49,
+            "content": "Tkt pas mec je suis l\u00e0 juste je savais pas quoi r\u00e9pondre lol"
+        },
+        {
+            "id": 25,
+            "reception_date": "2026-01-20 16:25:03.136540",
+            "sender_id": 11,
+            "channel": 49,
+            "content": "Ah ok mon gars y'a pas de gal\u00e8re tu connais !"
+        },
+        {
+            "id": 26,
+            "reception_date": "2026-01-21 13:53:56.271526",
+            "sender_id": 11,
+            "channel": 10,
+            "content": "Yo mon gars Allanito"
         }
     ],
     "channels": [
         {
             "id": 12,
             "name": "Town square",
-            "member_ids": [
+            "members_id": [
                 41,
                 23
             ]
@@ -56,7 +102,7 @@
         {
             "id": 75,
             "name": "Paris",
-            "member_ids": [
+            "members_id": [
                 10,
                 23
             ]
@@ -64,9 +110,17 @@
         {
             "id": 49,
             "name": "Angers",
-            "member_ids": [
-                "10",
-                " 11"
+            "members_id": [
+                10,
+                11,
+                8
+            ]
+        },
+        {
+            "id": 10,
+            "name": "Barcelona",
+            "members_id": [
+                11
             ]
         }
     ]
