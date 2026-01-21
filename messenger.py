@@ -10,12 +10,6 @@ from remote_storage import RemoteStorage
 
 import argparse
 
-def load_local_storage(filename):
-    print(f"Chargement du stockage local depuis {filename}")
-
-def load_remote_storage(storage):
-    print(f"Connexion au stockage distant via {storage.base_url}")
-
 parser = argparse.ArgumentParser(description="Storage messenger")
 
 parser.add_argument(
@@ -35,11 +29,13 @@ args = parser.parse_args()
 # Choix du mode
 if args.filename:
     storage = LocalStorage(args.filename)
-    load_local_storage(storage)
+    User_Interface = UserInterface(storage)
+    User_Interface.load_local_storage(storage)
 
 elif args.url:
     storage = RemoteStorage(args.url)
-    load_remote_storage(storage)
+    User_Interface = UserInterface(storage)
+    User_Interface.load_remote_storage(storage)
 
 else:
     print("Aucun argument fourni. Utilisez --filename ou --url.")
@@ -51,5 +47,4 @@ else:
 #storage = RemoteStorage("https://groupe5-python-mines.fr")
 
 
-User_Interface = UserInterface(storage)
 User_Interface.login()

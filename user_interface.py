@@ -19,6 +19,12 @@ class UserInterface:
     #   Interface elements
     # --------------------------
 
+    def load_local_storage(self, filename):
+        print(f"Chargement du stockage local depuis {filename}")
+
+    def load_remote_storage(self, storage):
+        print(f"Connexion au stockage distant via {storage.base_url}")
+    
     def header(self):
         nom = self.L_user_name[self.L_user.index(self.main_user)]
         print("\033[32m============= Messenger ===========\033[0m")
@@ -186,19 +192,18 @@ class UserInterface:
         return self.list_user()
 
     def create_channel(self):
+        for user in self.storage.get_users():
+            print(str(user.id) + ". " + user.name)
         channel = input("Select a name for the channel : ")
         id = input("Select an ID for the channel : ")
         members_input = input("Select members of this channel : ")
         members = members_input.split(",")
-
         for member in members:
             for user in self.storage.get_users():
                 if member == user.name:
                     members.append(user.id)
-
         new_channel = Channel(int(id), channel, members_id=[int(m) for m in members if m.isdigit()])
         self.storage.create_channel(new_channel)
-
         self.L_chan_id.append(int(id))
         self.L_chan_name.append(channel)
 

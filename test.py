@@ -186,10 +186,6 @@ def create_message(channel_id):
     storage.create_message(message)
     return channel_message_list(channel_id)
 
-print("\033[32m=== Login ===\033[0m")
-print("\n")
-for user in storage.get_users():
-    print(str(user.id) + ". " + f"\033[36m {user.name}\033[0m")
-main_user = int(input("Login : "))
-menu_principal()
+
+
 

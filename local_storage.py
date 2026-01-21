@@ -55,5 +55,3 @@ class LocalStorage:
     def create_message(self, message: Message):
         self.server["messages"].append(message)
         self._save()
-    def join_channel(self, channel: Channel):
-        self.channel.members_id.append(user)
