@@ -27,13 +27,25 @@ def test_create_user():                                                         
     usertest = User(10033616565, 'AliceTest')
     storage.create_user(usertest)
     assert usertest in storage.get_users()
+    storage.delete_user(usertest)                                                               # Ligne rajoutée par Aymar pour supprimer le user après l'avoir créé
 
-def test_create_channel():                                                                      # On teste la fonction create_channel()
+def test_create_channel(): 
+    usertest = User(10033616566, 'AliceTest')
+    storage.create_user(usertest)                                                                     # On teste la fonction create_channel()
     channeltest = Channel(10233559, 'Channel_test', [10033616565])
     storage.create_channel(channeltest)
     assert channeltest in storage.get_channels()
+    storage.delete_channel(channeltest)
+    storage.delete_user(usertest)                                                         #Idem
 
-def test_create_message():                                                                      # On teste la fonction create_message()
-    message = Message(120326564965, 'maintenant', 10033616565, 10233559, 'test via pytest')
-    storage.create_message(message)
-    assert message in storage.get_messages()
+def test_create_message(): 
+    usertest = User(10033616567, 'AliceTest')
+    storage.create_user(usertest)                                                                     # On teste la fonction create_channel()
+    channeltest = Channel(10233560, 'Channel_test', [usertest.id])
+    storage.create_channel(channeltest)                                                                     # On teste la fonction create_message()
+    messagetest = Message(120326564965, 'maintenant', usertest.id, channeltest.id, 'test via pytest')
+    storage.create_message(messagetest)
+    assert messagetest in storage.get_messages()
+    storage.delete_message(messagetest)
+    storage.delete_channel(channeltest)
+    storage.delete_user(usertest)                                                         #Idem

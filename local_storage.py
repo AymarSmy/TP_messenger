@@ -57,7 +57,10 @@ class LocalStorage:
         self._save()
 
     def delete_channel(self, channel: Channel):
-        self.server["channels"].remove(channel)
+        self.server["channels"].remove(channel) #On supprime le channel
+        for message in self.server["messages"]: #On supprime tous les messages du channel en question
+            if message.channel_id == channel.id:
+                self.delete_message(message)
         self._save()
 
     def create_message(self, message: Message):
