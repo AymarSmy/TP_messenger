@@ -90,11 +90,25 @@
             "content": "Yo mon gars Allanito"
         },
         {
-            "id": 120326564966,
+            "id": 27,
             "reception_date": "2026-01-27 14:36:29.976525",
             "sender_id": 11,
             "channel": 49,
             "content": "Tu r\u00e9vises bien ton \u65e5\u672c\u8a9e?"
+        },
+        {
+            "id": 28,
+            "reception_date": "2026-01-27 16:56:41.138658",
+            "sender_id": 11,
+            "channel": 49,
+            "content": "Wesh stp Gaspard r\u00e9ponds"
+        },
+        {
+            "id": 29,
+            "reception_date": "2026-01-27 16:57:57.643775",
+            "sender_id": 11,
+            "channel": 49,
+            "content": "Je teste les identifiants"
         }
     ],
     "channels": [

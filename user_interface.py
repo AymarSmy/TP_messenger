@@ -120,11 +120,9 @@ class UserInterface:
             self.storage.delete_channel(channel)
             return self.list_channel()
         else:
-            print("This option does not exist !")
-            time.sleep(1)
-            return self.list_channel()
+            return self.channel_message_list(choice)
 
-    def channel_message_list(self, choice_chan):
+    def channel_message_list(self, choice_chan: str):
         os.system("clear")
         self.header()
         print("\033[35m === Message list ===\033[0m\n")
@@ -137,7 +135,7 @@ class UserInterface:
                       + " : " + f"\033[32m {message.content}\033[0m"
                 print(head)
                 print(txt)
-        print("r. Refresh channel")
+        print("\nr. Refresh channel")
         print("\ns. Send message")
         print("j. Join channel (ne fonctionne qu'en remote)")
         print("a. Add a user to this group")
