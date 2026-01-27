@@ -23,18 +23,6 @@
         {
             "id": 1,
             "name": "Allanito"
-        },
-        {
-            "id": 10033616565,
-            "name": "AliceTest"
-        },
-        {
-            "id": 10033616565,
-            "name": "AliceTest"
-        },
-        {
-            "id": 10033616565,
-            "name": "AliceTest"
         }
     ],
     "messages": [
@@ -102,25 +90,11 @@
             "content": "Yo mon gars Allanito"
         },
         {
-            "id": 120326564965,
-            "reception_date": "maintenant",
-            "sender_id": 10033616565,
-            "channel": 10233559,
-            "content": "test via pytest"
-        },
-        {
-            "id": 120326564965,
-            "reception_date": "maintenant",
-            "sender_id": 10033616565,
-            "channel": 10233559,
-            "content": "test via pytest"
-        },
-        {
-            "id": 120326564965,
-            "reception_date": "maintenant",
-            "sender_id": 10033616565,
-            "channel": 10233559,
-            "content": "test via pytest"
+            "id": 120326564966,
+            "reception_date": "2026-01-27 14:36:29.976525",
+            "sender_id": 11,
+            "channel": 49,
+            "content": "Tu r\u00e9vises bien ton \u65e5\u672c\u8a9e?"
         }
     ],
     "channels": [
@@ -154,27 +128,6 @@
             "name": "Barcelona",
             "members_id": [
                 11
-            ]
-        },
-        {
-            "id": 10233559,
-            "name": "Channel_test",
-            "members_id": [
-                10033616565
-            ]
-        },
-        {
-            "id": 10233559,
-            "name": "Channel_test",
-            "members_id": [
-                10033616565
-            ]
-        },
-        {
-            "id": 10233559,
-            "name": "Channel_test",
-            "members_id": [
-                10033616565
             ]
         }
     ]

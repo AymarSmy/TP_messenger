@@ -1,14 +1,17 @@
 import os
 from datetime import datetime
 from classes import User, Channel, Message
+import time
 
 class UserInterface:
     def __init__(self, storage):
         self.storage = storage
 
         # Préchargement des listes
-        self.L_user = [user.id for user in storage.get_users()]
+        self.L_user = [user for user in storage.get_users()]
+        self.L_user_id = [user.id for user in storage.get_users()]
         self.L_user_name = [user.name for user in storage.get_users()]
+        self.L_chan = [channel for channel in storage.get_channels()]
         self.L_chan_id = [channel.id for channel in storage.get_channels()]
         self.L_chan_name = [channel.name for channel in storage.get_channels()]
         self.L_message_id = [message.id for message in storage.get_messages()]
@@ -26,7 +29,7 @@ class UserInterface:
         print(f"Connexion au stockage distant via {storage.base_url}")
     
     def header(self):
-        nom = self.L_user_name[self.L_user.index(self.main_user)]
+        nom = self.L_user_name[self.L_user_id.index(self.main_user)]
         print("\033[32m============= Messenger ===========\033[0m")
         print("\033[32m=== \033[33mLogged as\033[0m : "
               + str(self.main_user) + "." + f"\033[36m {nom} \033[0m\n")
@@ -66,6 +69,7 @@ class UserInterface:
             print(str(user.id) + ". " + f"\033[36m {user.name}\033[0m")
 
         print("\na. create users")
+        print("d. Delete user (ne fonctionne qu'en local)")
         print("m. Main menu")
         print("x. Leave")
 
@@ -78,6 +82,15 @@ class UserInterface:
             return self.menu_principal()
         elif choice == "a":
             return self.create_user()
+        elif choice == "d":
+            id = int(input("Select the ID of the user you want to delete : "))
+            user = self.L_user[self.L_user_id.index(id)]
+            self.storage.delete_user(user)
+            return self.list_user()
+        else:
+            print("This option does not exist !")
+            time.sleep(1)
+            return self.list_user()
 
     def list_channel(self):
         os.system("clear")
@@ -88,10 +101,11 @@ class UserInterface:
             print(str(channel.id) + "." + f"\033[34m {channel.name}\033[0m")
 
         print("\na. create channel")
+        print("d. Delete channel")
         print("m. Main menu")
         print("x. Leave")
 
-        choice = input("Select a group: ")
+        choice = input("Select an option : ")
 
         if choice == "x":
             print("Bye!")
@@ -100,8 +114,15 @@ class UserInterface:
             return self.menu_principal()
         elif choice == "a":
             return self.create_channel()
+        elif choice == "d":
+            id = int(input("Select the ID of the channel you want to delete : "))
+            channel = self.L_chan[self.L_chan_id.index(id)]
+            self.storage.delete_channel(channel)
+            return self.list_channel()
         else:
-            return self.channel_message_list(choice)
+            print("This option does not exist !")
+            time.sleep(1)
+            return self.list_channel()
 
     def channel_message_list(self, choice_chan):
         os.system("clear")
@@ -112,7 +133,7 @@ class UserInterface:
             if str(message.channel_id) == choice_chan:
                 head = str(message.id) + ". " + "\033[33m Reçu à \033[0m" + str(message.reception_date[:16])
                 txt = '           ' + str(message.sender_id) + ". " + \
-                      f"\033[36m {self.storage.get_users()[self.L_user.index(message.sender_id)].name}\033[0m" \
+                      f"\033[36m {self.storage.get_users()[self.L_user_id.index(message.sender_id)].name}\033[0m" \
                       + " : " + f"\033[32m {message.content}\033[0m"
                 print(head)
                 print(txt)
@@ -174,22 +195,22 @@ class UserInterface:
             L_userid = [int(i.strip()) for i in user_id.split(",")]
 
             for i in range(len(L_username)):
-                if L_userid[i] in self.L_user:
+                if L_userid[i] in self.L_user_id:
                     print(str(L_userid[i]) + " is already taken")
                     return self.create_user()
 
                 self.storage.create_user(User(L_userid[i], L_username[i]))
-                self.L_user.append(L_userid[i])
+                self.L_user_id.append(L_userid[i])
                 self.L_user_name.append(L_username[i])
 
         else:
             user_id = input("Select ID for user : ")
-            if int(user_id) in self.L_user:
+            if int(user_id) in self.L_user_id:
                 print("This ID is already taken")
                 return self.create_user()
 
             self.storage.create_user(User(int(user_id), username))
-            self.L_user.append(int(user_id))
+            self.L_user_id.append(int(user_id))
 
         return self.list_user()
 

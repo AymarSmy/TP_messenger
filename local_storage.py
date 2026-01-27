@@ -48,10 +48,22 @@ class LocalStorage:
         self.server["users"].append(user)
         self._save()
 
+    def delete_user(self, user: User):
+        self.server["users"].remove(user)
+        self._save()
+
     def create_channel(self, channel: Channel):
         self.server["channels"].append(channel)
         self._save()
 
+    def delete_channel(self, channel: Channel):
+        self.server["channels"].remove(channel)
+        self._save()
+
     def create_message(self, message: Message):
         self.server["messages"].append(message)
+        self._save()
+
+    def delete_message(self, message: Message): #Cette fonction n'est utile que pour des tests de création de messages
+        self.server["messages"].remove(message)
         self._save()
