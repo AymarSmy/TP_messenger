@@ -6,6 +6,10 @@ from remote_storage import RemoteStorage
 
 #Test mené par Gaspard Chupin
 
+# Il vaut mieux créer un fichier vide au début de chaque
+# test et le supprimer à la fin. Sinon le résultat de vos
+# tests risque d'être influencé par ce qui est dans server.json,
+# et qui peut changer d'une fois sur l'autre.
 storage = LocalStorage('server.json')
 
 def test_get_users():                                                                           # On teste la fonction get_users()

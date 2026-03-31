@@ -50,6 +50,8 @@ class RemoteStorage:
         data = response.json()
         L = []
         for m in data:
+            # A priori ce if est inutile, le serveur ne vous renvoie que
+            # les messages du channel
             if m["channel_id"] == channel_id:
                 L.append(Message(m["id"], m["reception_date"], m["sender_id"], m["channel_id"], m["content"]))
         return L

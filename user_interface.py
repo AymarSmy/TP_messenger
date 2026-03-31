@@ -2,12 +2,23 @@ import os
 from datetime import datetime
 from classes import User, Channel, Message
 import time
+from local_storage import LocalStorage
+from remote_storage import RemoteStorage
 
 class UserInterface:
-    def __init__(self, storage):
+    # N'oubliez pas de typer vos variables
+    def __init__(self, storage: LocalStorage | RemoteStorage):
         self.storage = storage
 
         # Préchargement des listes
+        # Maintenir ces 3 listes en parallèle semble compliqué.
+        # Il faut bien penser à les modifier en même temps et à
+        # les garder triées dans le même sens.
+        # En général on essaie de ne pas dupliquer l'informations :
+        # la liste self.storage.get_users() est suffisante,
+        # vous n'vaez pas besoin de stocker son retour dans
+        # self.L_user, et vous pouvez facilement
+        # retrouver les ids et names à partir d'elle
         self.L_user = [user for user in storage.get_users()]
         self.L_user_id = [user.id for user in storage.get_users()]
         self.L_user_name = [user.name for user in storage.get_users()]
@@ -16,7 +27,7 @@ class UserInterface:
         self.L_chan_name = [channel.name for channel in storage.get_channels()]
         self.L_message_id = [message.id for message in storage.get_messages()]
 
-        self.main_user = None
+        self.main_user: int | None = None
 
     # --------------------------
     #   Interface elements
@@ -30,6 +41,11 @@ class UserInterface:
     
     def header(self):
         nom = self.L_user_name[self.L_user_id.index(self.main_user)]
+        # C'est bien d'avoir ajouté des couleurs mais les codes ANSI
+        # sont peu lisibles. Il vaut mieux créer des constantes
+        # avec des noms clairs, afin de gagner en lisibilité.
+        # Vous pouvez également utiliser une bibliothèque qui définit
+        # déjà ces constantes pour vous, comme Colorama.
         print("\033[32m============= Messenger ===========\033[0m")
         print("\033[32m=== \033[33mLogged as\033[0m : "
               + str(self.main_user) + "." + f"\033[36m {nom} \033[0m\n")
@@ -118,6 +134,8 @@ class UserInterface:
             id = int(input("Select the ID of the channel you want to delete : "))
             channel = self.L_chan[self.L_chan_id.index(id)]
             self.storage.delete_channel(channel)
+            # Vous n'avez pas mis à jour les listes self.L_chan, self.L_chan_id,
+            # self.L_chan_name
             return self.list_channel()
         else:
             return self.channel_message_list(choice)
@@ -127,6 +145,9 @@ class UserInterface:
         self.header()
         print("\033[35m === Message list ===\033[0m\n")
 
+        # Il vaut mieux définir une fonction get_channel_messages dans
+        # LocalStorage comme vous l'avez fait pour RemoteStorage,
+        # et gérer le filtrage à ce niveau.
         for message in self.storage.get_messages():
             if str(message.channel_id) == choice_chan:
                 head = str(message.id) + ". " + "\033[33m Reçu à \033[0m" + str(message.reception_date[:16])
@@ -161,7 +182,9 @@ class UserInterface:
         elif choice == "r":
             return self.channel_message_list(choice_chan)
 
-    def join_channel(self, channel_id, login):
+    # N'oubliez pas de typer vos variables
+    def join_channel(self, channel_id: int, login: int) -> None:
+        # Vous n'avez pas défini cette fonction dans LocalStorage
         self.storage.join_channel(channel_id, login)
         return self.channel_message_list(channel_id)
 
@@ -189,6 +212,11 @@ class UserInterface:
 
         if len(username.split(",")) > 1:
             L_username = [u.strip() for u in username.split(",")]
+            # Il ne faut pas demander l'ID à l'utilisateur,
+            # il doit être géré en interne du programme.
+            # Pour LocalStorage c'est vous qui le définissez,
+            # pour RemoteStorage c'est le serveur web qui le choisit
+            # et vous le renvoie
             user_id = input("Select ID for users : ")
             L_userid = [int(i.strip()) for i in user_id.split(",")]
 
@@ -198,6 +226,7 @@ class UserInterface:
                     return self.create_user()
 
                 self.storage.create_user(User(L_userid[i], L_username[i]))
+                # Vous avez oublié de modifier self.L_user
                 self.L_user_id.append(L_userid[i])
                 self.L_user_name.append(L_username[i])
 
@@ -209,6 +238,7 @@ class UserInterface:
 
             self.storage.create_user(User(int(user_id), username))
             self.L_user_id.append(int(user_id))
+            # Vous avez oublié de modifier self.L_user_name et self.L_user
 
         return self.list_user()
 
@@ -225,6 +255,7 @@ class UserInterface:
                     members.append(user.id)
         new_channel = Channel(int(id), channel, members_id=[int(m) for m in members if m.isdigit()])
         self.storage.create_channel(new_channel)
+        # Vous n'avez pas modifié self.L_chan
         self.L_chan_id.append(int(id))
         self.L_chan_name.append(channel)
 
@@ -233,6 +264,10 @@ class UserInterface:
     def create_message(self, channel_id):
         text = input("Enter your text here : ")
         message_id = max(self.L_message_id) + 1
+        # Dans le cas du RemoteStorage, c'est le serveur qui choisit
+        # cet id et vous le renvoie. Cette valeur n'est donc
+        # pas forcément la bonne, notamment si quelqu'un d'autre a envoyé
+        # des messages depuis le lancement de votre programme
         self.L_message_id.append(message_id)
 
         message = Message(
